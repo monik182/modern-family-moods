@@ -6,9 +6,9 @@ let episodes: Episode[] = [];
 export async function loadEpisodes() {
   const url = import.meta.env.VITE_SUPABASE_URL;
   const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) throw new Error("Faltan VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY en .env");
+  if (!url || !key) throw new Error("Missing VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in .env");
   const res = await fetch(`${url}/rest/v1/episodes?select=*`, { headers: { apikey: key } });
-  if (!res.ok) throw new Error(`Supabase respondio ${res.status}`);
+  if (!res.ok) throw new Error(`Supabase responded ${res.status}`);
   episodes = await res.json();
 }
 

@@ -8,7 +8,7 @@ import { loadEpisodes } from "./lib/recommend";
 import "./index.css";
 
 const root = createRoot(document.getElementById("root")!);
-root.render(<p className="p-8">Cargando...</p>);
+root.render(<p className="p-8">Loading...</p>);
 
 const app = (
   <React.StrictMode>
@@ -23,7 +23,7 @@ const app = (
           <Route path="/random" element={<RandomPage />} />
         </Routes>
         <footer className="mt-12 text-xs text-stone-500">
-          Datos e imagenes de TMDB. Este producto usa la API de TMDB pero no esta avalado ni certificado por TMDB.
+          Data and images from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
         </footer>
       </div>
     </BrowserRouter>
@@ -32,4 +32,4 @@ const app = (
 
 loadEpisodes()
   .then(() => root.render(app))
-  .catch((e: Error) => root.render(<p className="p-8">No pude cargar los episodios: {e.message}</p>));
+  .catch((e: Error) => root.render(<p className="p-8">Couldn&apos;t load episodes: {e.message}</p>));

@@ -25,7 +25,7 @@ const prompt = (batch: any[]) => `Classify Modern Family episodes by mood. Moods
 For each episode give two score objects (0 to 1, every mood present):
 - match: how well the episode fits someone who wants to STAY in that mood (sad -> emotional/tender episodes).
 - lift: how well it IMPROVES someone currently in that mood (sad -> warm, funny, optimistic episodes).
-Also "reason": one short sentence in Spanish explaining why it is a good pick.
+Also "reason": one short sentence in English explaining why it is a good pick.
 Return ONLY a JSON array: [{"id":number,"match":{...},"lift":{...},"reason":"..."}].
 Episodes:
 ${batch.map((e) => `id=${e.id} S${e.season}E${e.episode} "${e.title}": ${e.overview}`).join("\n")}`;

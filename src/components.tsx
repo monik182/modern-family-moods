@@ -8,7 +8,7 @@ export function EpisodeCard({ ep }: { ep: Episode }) {
       {img && <img src={img} alt="" className="h-40 w-full object-cover sm:h-auto sm:w-56" loading="lazy" />}
       <div className="p-4">
         <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
-          T{ep.season} E{ep.episode} · {ep.rating.toFixed(1)} ★{ep.runtime ? ` · ${ep.runtime} min` : ""}
+          S{ep.season} E{ep.episode} · {ep.rating.toFixed(1)} ★{ep.runtime ? ` · ${ep.runtime} min` : ""}
         </p>
         <h3 className="font-display text-lg font-extrabold">{ep.title}</h3>
         <p className="mt-1 text-sm text-stone-600">{ep.overview}</p>
