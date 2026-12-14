@@ -8,6 +8,10 @@ import { loadEpisodes } from "./lib/recommend";
 import { Backdrop, MoodShape } from "./components";
 import "./index.css";
 
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js");
+}
+
 const root = createRoot(document.getElementById("root")!);
 // Shown before episodes load, in the same visual style as the app.
 const status = (body: React.ReactNode) => (
