@@ -23,4 +23,4 @@ export function randomEpisode(exclude?: number): Episode | undefined {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-export const still = (path: string | null) => (path ? `https://image.tmdb.org/t/p/w500${path}` : null);
+export const still = (path: string | null, size = "w500") => (path ? `https://image.tmdb.org/t/p/${size}${path}` : null);

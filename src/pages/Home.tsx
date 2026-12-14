@@ -1,22 +1,25 @@
 import { Link } from "react-router-dom";
 import { MOODS } from "../data/moods";
+import { MoodShape, SurpriseLink, TopBar } from "../components";
 
 export default function Home() {
   return (
     <>
-      <h1 className="font-display text-3xl font-extrabold">How are you feeling today?</h1>
-      <p className="mb-6 text-stone-600">Pick a mood and I&apos;ll tell you which episode to watch.</p>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-        {MOODS.map((m) => (
-          <Link key={m.id} to={`/mood/${m.id}`} className={`${m.color} rounded-2xl p-4 text-center transition hover:scale-105`}>
-            <div className="text-3xl">{m.emoji}</div>
-            <div className="mt-1 font-semibold">{m.label}</div>
-          </Link>
+      <TopBar />
+      <h1 className="title mt-3 md:mt-14 md:text-center">How are you feeling today?</h1>
+      <p className="mt-1.5 text-[15px] leading-5 text-muted md:mt-3 md:text-center md:text-lg md:leading-6">
+        Tap a shape. I&apos;ll pick the episode.
+      </p>
+      <ul className="mood-grid mt-[18px] md:mt-12">
+        {MOODS.map((m, i) => (
+          <li key={m.id}>
+            <Link to={`/mood/${m.id}`} className="mood-link">
+              <MoodShape shape={m.id} label={m.label} index={i} size={112} lgSize={152} />
+            </Link>
+          </li>
         ))}
-      </div>
-      <Link to="/random" className="mt-8 block rounded-2xl bg-stone-900 p-5 text-center font-display text-xl font-extrabold text-white hover:bg-stone-700">
-        🎲 Surprise me with any episode
-      </Link>
+      </ul>
+      <SurpriseLink className="mt-10 h-14 w-full text-[17px] md:hidden" />
     </>
   );
 }

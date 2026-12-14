@@ -2,4 +2,163 @@
 @tailwind components;
 @tailwind utilities;
 
-body { @apply bg-amber-50 text-stone-800 font-sans; }
+:root {
+  --bg: #f5f4fc;
+  --ink: #2f2c4f;
+  --muted: #514e72;
+  --link: #524a9e;
+  --pink: 247 166 204;
+  --lilac: 195 170 245;
+  --sky: 147 197 244;
+  --mint: 146 224 196;
+  --ease: 180ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fixed so scrolling never repaints it. --c1..--c4 are "r g b" triplets set per screen. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  --r1: 280px;
+  --r2: 300px;
+  --r3: 270px;
+  --r4: 250px;
+  background:
+    radial-gradient(circle at 0% 8%, rgb(var(--c1) / 0.62) 0, rgb(var(--c1) / 0) var(--r1)),
+    radial-gradient(circle at 100% 32%, rgb(var(--c2) / 0.62) 0, rgb(var(--c2) / 0) var(--r2)),
+    radial-gradient(circle at 0% 68%, rgb(var(--c3) / 0.62) 0, rgb(var(--c3) / 0) var(--r3)),
+    radial-gradient(circle at 100% 96%, rgb(var(--c4) / 0.62) 0, rgb(var(--c4) / 0) var(--r4)),
+    var(--bg);
+}
+@media (min-width: 768px) {
+  .backdrop { --r1: 500px; --r2: 520px; --r3: 460px; --r4: 420px; }
+}
+
+@layer components {
+  .glass {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.38));
+    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    backdrop-filter: blur(24px) saturate(1.8);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 10px 30px rgba(70, 60, 130, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass { background: linear-gradient(160deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.82)); }
+  }
+
+  .glass-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 44px;
+    border-radius: 9999px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform var(--ease), box-shadow var(--ease), background-color var(--ease);
+  }
+  .glass-btn:hover { box-shadow: 0 14px 34px rgba(70, 60, 130, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95); }
+  .glass-btn:active { transform: scale(0.97); }
+
+  .title {
+    font-weight: 700;
+    font-size: 34px;
+    line-height: 40px;
+    letter-spacing: -0.022em;
+  }
+  @media (min-width: 768px) {
+    .title { font-size: 48px; line-height: 56px; }
+  }
+
+  .text-link { color: var(--link); font-weight: 600; }
+}
+
+/* Mood shape: sizes and clip paths come in as --s-sm/--s-lg and --clip-sm/--clip-lg. */
+.shape {
+  --s: var(--s-sm);
+  --clip: var(--clip-sm);
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  width: var(--s);
+  height: var(--s);
+}
+@media (min-width: 768px) {
+  .shape { --s: var(--s-lg); --clip: var(--clip-lg); }
+}
+.shape-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.shape-glass {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--clip);
+  -webkit-backdrop-filter: blur(8px) saturate(1.7);
+  backdrop-filter: blur(8px) saturate(1.7);
+  background: linear-gradient(145deg, rgb(255 255 255 / 0.72) 0%, rgb(var(--mood) / 0.26) 48%, rgb(var(--mood) / 0.52) 100%);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .shape-glass { background: linear-gradient(145deg, rgb(255 255 255 / 0.9) 0%, rgb(var(--mood) / 0.5) 48%, rgb(var(--mood) / 0.7) 100%); }
+}
+.shape-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 10px;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.shape-label-low { padding-top: 24px; }
+@media (min-width: 768px) {
+  .shape-label { font-size: 16px; line-height: 20px; }
+}
+
+.mood-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 6px;
+  margin-bottom: 14px;
+  padding: 0;
+  list-style: none;
+}
+.mood-grid > li:nth-child(3n + 2) { position: relative; top: 14px; }
+@media (min-width: 768px) {
+  .mood-grid { grid-template-columns: repeat(auto-fit, minmax(152px, 1fr)); gap: 32px 16px; margin-bottom: 0; }
+  .mood-grid > li:nth-child(3n + 2) { top: 0; }
+}
+.mood-link {
+  display: flex;
+  justify-content: center;
+  border-radius: 32px;
+  -webkit-tap-highlight-color: transparent;
+}
+.mood-link .shape { transition: transform var(--ease); }
+.mood-link:hover .shape { transform: scale(1.05); }
+.mood-link:active .shape { transform: scale(0.96); }
+
+:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
