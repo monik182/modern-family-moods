@@ -2,7 +2,7 @@ import { useMemo, useState, type CSSProperties } from "react";
 import { Link, useParams } from "react-router-dom";
 import { MOODS, type Mode, type MoodId } from "../data/moods";
 import { recommend, still } from "../lib/recommend";
-import { Meta, PageHeader, Still, TopBar } from "../components";
+import { Meta, PageHeader, Still, TopBar, WhereToWatch } from "../components";
 import { MOOD_COLORS, rgb } from "../shapes";
 
 const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5);
@@ -86,6 +86,7 @@ export default function MoodPage() {
               >
                 {open ? "Hide the synopsis" : "Read the synopsis"}
               </button>
+              <WhereToWatch season={pick.season} />
             </div>
           </article>
 

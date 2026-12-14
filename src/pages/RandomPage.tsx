@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { randomEpisode } from "../lib/recommend";
-import { Meta, PageHeader, Still, TopBar } from "../components";
+import { Meta, PageHeader, Still, TopBar, WhereToWatch } from "../components";
 
 export default function RandomPage() {
   const [ep, setEp] = useState(() => randomEpisode());
@@ -25,6 +25,7 @@ export default function RandomPage() {
               <Meta ep={ep} />
               <h2 className="text-2xl font-bold leading-[30px] tracking-[-0.015em] md:text-[34px] md:leading-10">{ep.title}</h2>
               <p className="text-[15px] leading-[22px] text-muted md:text-[17px] md:leading-[26px]">{ep.overview}</p>
+              <WhereToWatch season={ep.season} />
               {another("hidden self-start px-8 md:inline-flex")}
             </div>
           </article>

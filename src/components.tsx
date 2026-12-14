@@ -1,8 +1,9 @@
-import { useId, type CSSProperties } from "react";
+import { useEffect, useId, useState, type CSSProperties } from "react";
 import { Link, useMatch } from "react-router-dom";
 import type { Episode } from "./data/types";
 import type { MoodId } from "./data/moods";
 import { still } from "./lib/recommend";
+import { countryName, defaultCountry, fetchProviders, saveCountry, uniqueProviders, type Provider, type SeasonProviders } from "./lib/providers";
 import { MOOD_COLORS, LAUGH_CIRCLES, rgb, clipPath, shapeColor, shapePath, type ShapeId } from "./shapes";
 
 // Laugh is a union of circles: stroke each one only where the others don't cover it.
@@ -153,6 +154,75 @@ export function PageHeader({ title, subtitle, shape }: { title: string; subtitle
         <h1 className="title">{title}</h1>
         <p className="mt-1 text-[15px] leading-5 text-muted md:mt-2 md:text-lg md:leading-6">{subtitle}</p>
       </div>
+    </div>
+  );
+}
+
+// Where the episode's season streams or can be rented in the chosen country.
+export function WhereToWatch({ season }: { season: number }) {
+  const [data, setData] = useState<SeasonProviders | null | undefined>();
+  const [country, setCountry] = useState(defaultCountry);
+  const selectId = useId();
+
+  useEffect(() => {
+    let live = true;
+    setData(undefined);
+    fetchProviders(season).then((d) => live && setData(d), () => live && setData(null));
+    return () => { live = false; };
+  }, [season]);
+
+  const here = data?.[country];
+  const stream = uniqueProviders(here?.flatrate, here?.free, here?.ads);
+  const rent = uniqueProviders(here?.rent, here?.buy);
+  const countries = [...new Set([country, ...Object.keys(data ?? {})])].sort((a, b) => countryName(a).localeCompare(countryName(b)));
+
+  return (
+    <section aria-labelledby={`${selectId}-h`} className="flex flex-col gap-2.5 rounded-[18px] bg-white/40 px-3.5 py-3 md:rounded-[20px] md:px-4 md:py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 id={`${selectId}-h`} className="text-[15px] font-semibold leading-5">Where to watch Season {season}</h3>
+        <label htmlFor={selectId} className="sr-only">Country</label>
+        <select
+          id={selectId}
+          value={country}
+          onChange={(e) => { setCountry(e.target.value); saveCountry(e.target.value); }}
+          className="min-h-[44px] max-w-full rounded-xl bg-white/70 px-3 text-[15px]"
+        >
+          {countries.map((c) => <option key={c} value={c}>{countryName(c)}</option>)}
+        </select>
+      </div>
+
+      {data === undefined ? (
+        <p role="status" className="text-[15px] leading-[22px] text-muted">Checking where to watch...</p>
+      ) : !stream.length && !rent.length ? (
+        <p className="text-[15px] leading-[22px] text-muted">No streaming info for {countryName(country)} yet.</p>
+      ) : (
+        <>
+          <ProviderGroup title="Stream" providers={stream} />
+          <ProviderGroup title="Rent or buy" providers={rent} />
+        </>
+      )}
+
+      <p className="text-[13px] leading-[18px] text-muted">
+        {here?.link && <><a href={here.link} target="_blank" rel="noopener" className="text-link underline">See all options on TMDB</a>. </>}
+        Availability data by JustWatch.
+      </p>
+    </section>
+  );
+}
+
+function ProviderGroup({ title, providers }: { title: string; providers: Provider[] }) {
+  if (!providers.length) return null;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <h4 className="text-xs font-semibold uppercase leading-4 tracking-wide text-muted">{title}</h4>
+      <ul className="flex flex-wrap gap-x-3 gap-y-2">
+        {providers.map((p) => (
+          <li key={p.provider_id} className="flex items-center gap-2 text-[15px] leading-5">
+            <img src={`https://image.tmdb.org/t/p/w92${p.logo_path}`} alt="" className="h-8 w-8 rounded-lg" loading="lazy" />
+            {p.provider_name}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

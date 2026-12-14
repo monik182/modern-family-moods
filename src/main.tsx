@@ -43,7 +43,7 @@ const app = (
           </Routes>
         </main>
         <footer className="mt-auto pt-10 text-center text-[11px] leading-4 text-muted">
-          Data and images from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
+          Data and images from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability from JustWatch.
         </footer>
       </div>
     </BrowserRouter>
