@@ -1,113 +1,43 @@
-import { useEffect, useId, useState, type CSSProperties } from "react";
-import { Link, useMatch } from "react-router-dom";
+import { useEffect, useId, useState } from "react";
 import type { Episode } from "./data/types";
-import type { MoodId } from "./data/moods";
 import { still } from "./lib/recommend";
 import { countryName, defaultCountry, fetchProviders, saveCountry, uniqueProviders, type Provider, type SeasonProviders } from "./lib/providers";
-import { MOOD_COLORS, LAUGH_CIRCLES, rgb, clipPath, shapeColor, shapePath, type ShapeId } from "./shapes";
 
-// Laugh is a union of circles: stroke each one only where the others don't cover it.
-function Rim({ shape, d, id, ...stroke }: { shape: ShapeId; d: string; id: string; stroke: string; strokeWidth: number; strokeOpacity?: number }) {
-  const common = { fill: "none", strokeLinejoin: "round", vectorEffect: "non-scaling-stroke", ...stroke } as const;
-  if (shape !== "laugh") return <path d={d} {...common} />;
-  return (
-    <>
-      {LAUGH_CIRCLES.map(([cx, cy, r], i) => (
-        <g key={i}>
-          <mask id={`${id}${i}`} maskUnits="userSpaceOnUse" x="-6" y="-6" width="112" height="112">
-            <rect x="-6" y="-6" width="112" height="112" fill="#fff" />
-            {LAUGH_CIRCLES.map(([x, y, rr], j) => j !== i && <circle key={j} cx={x} cy={y} r={rr} fill="#000" />)}
-          </mask>
-          <circle cx={cx} cy={cy} r={r} mask={`url(#${id}${i})`} {...common} />
-        </g>
-      ))}
-    </>
-  );
+export interface Picture {
+  src?: string; // local photo
+  still?: string | null; // TMDB path
+  position?: string;
+  standIn?: boolean;
 }
 
-// Echo offset direction cycles top-right, top-left, bottom-right, bottom-left.
-const ECHO = [[9, -8], [-9, -8], [9, 8], [-9, 8]];
-
-export function MoodShape({ shape, label, index = 0, size = 112, lgSize = size }: {
-  shape: ShapeId; label?: string; index?: number; size?: number; lgSize?: number;
-}) {
-  const rimId = useId();
-  const d = shapePath(shape);
-  const color = shapeColor(shape);
-  const [dx, dy] = ECHO[index % 4];
-  const style = {
-    "--mood": rgb(color),
-    "--s-sm": `${size}px`,
-    "--s-lg": `${lgSize}px`,
-    "--clip-sm": clipPath(shape, size),
-    "--clip-lg": clipPath(shape, lgSize),
-  } as CSSProperties;
+export function Polaroid({ picture, label, tape }: { picture: Picture; label: string; tape?: string }) {
+  const src = picture.src ?? still(picture.still ?? null, "w500");
   return (
-    <span className="shape" style={style}>
-      <svg className="shape-layer" viewBox="-6 -6 112 112" aria-hidden="true">
-        <path d={d} fill={color} fillOpacity={0.95} transform={`translate(${dx} ${dy}) translate(50 50) scale(0.82) translate(-50 -50)`} />
-      </svg>
-      <span className="shape-glass" />
-      <svg className="shape-layer" viewBox="-6 -6 112 112" aria-hidden="true">
-        <defs>
-          <linearGradient id={rimId} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#fff" stopOpacity={1} />
-            <stop offset="0.45" stopColor="#fff" stopOpacity={0.15} />
-            <stop offset="1" stopColor="#fff" stopOpacity={0.9} />
-          </linearGradient>
-        </defs>
-        <Rim shape={shape} d={d} stroke={color} strokeOpacity={0.6} strokeWidth={1} id={`${rimId}o`} />
-        {shape === "lonely" && <circle cx={50} cy={50} r={47} fill="none" stroke={color} strokeOpacity={0.7} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />}
-        <g transform="translate(50 50) scale(0.965) translate(-50 -50)">
-          <Rim shape={shape} d={d} stroke={`url(#${rimId})`} strokeWidth={2} id={`${rimId}i`} />
-        </g>
-      </svg>
-      {label && <span className={`shape-label${shape === "hyped" ? " shape-label-low" : ""}`}>{label}</span>}
+    <span className="polaroid paper">
+      {tape && <span className={`tape tape-${tape}`} aria-hidden="true" />}
+      <span className="photo">
+        {src
+          ? <img src={src} alt="" style={{ objectPosition: picture.position }} draggable={false} />
+          : <span className="hand flex h-full items-center justify-center p-2 text-center text-muted">Photo missing</span>}
+        {picture.standIn && <span className="stand-in">stand-in still</span>}
+      </span>
+      <span className="caption hand">
+        <span className="relative px-[0.5em]">
+          {label}
+          <svg aria-hidden="true" className="circle-mark" viewBox="0 0 120 50" preserveAspectRatio="none" fill="none">
+            <path d="M84 6C50-1 6 8 5 26s36 21 64 19c28-2 47-10 46-23C114 9 88 2 52 6" pathLength="1" />
+          </svg>
+        </span>
+      </span>
     </span>
   );
 }
 
-export function Backdrop() {
-  const id = useMatch("/mood/:id")?.params.id as MoodId | undefined;
-  const tint = id && MOOD_COLORS[id] ? rgb(MOOD_COLORS[id]) : null;
-  const style = {
-    "--c1": tint ?? "var(--lilac)",
-    "--c2": tint ? "var(--lilac)" : "var(--sky)",
-    "--c3": tint ?? "var(--pink)",
-    "--c4": tint ? "var(--sky)" : "var(--mint)",
-  } as CSSProperties;
-  return <div className="backdrop" style={style} aria-hidden="true" />;
-}
-
-export function SurpriseLink({ className = "" }: { className?: string }) {
+export function ShuffleIcon() {
   return (
-    <Link to="/random" className={`glass glass-btn ${className}`}>
-      <MoodShape shape="surprise" size={24} />
-      Surprise me
-    </Link>
-  );
-}
-
-export function BackButton() {
-  return (
-    <Link to="/" aria-label="Back to moods" className="glass glass-btn h-11 w-11 md:h-12 md:w-12">
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
-    </Link>
-  );
-}
-
-// Mobile: back button or small app name. Desktop: both, plus "Surprise me" on the right.
-export function TopBar({ back = false, surprise = true }: { back?: boolean; surprise?: boolean }) {
-  return (
-    <header className="flex items-center justify-between gap-3">
-      <div className="flex items-center gap-4">
-        {back && <BackButton />}
-        <Link to="/" className={`inline-flex min-h-[44px] items-center rounded-lg text-[13px] font-semibold leading-5 text-muted md:text-[17px] md:font-bold md:tracking-[-0.01em] md:text-ink ${back ? "hidden md:inline-flex" : ""}`}>
-          Modern Family Moods
-        </Link>
-      </div>
-      {surprise && <SurpriseLink className="hidden h-12 px-6 text-base md:inline-flex" />}
-    </header>
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.8 0 3-1.300 4-3M13.500 10c1-1.700 2.200-3 4-3H21M18 4l3 3-3 3M18 14l3 3-3 3" />
+    </svg>
   );
 }
 
@@ -143,21 +73,6 @@ export function Still({ ep, className, sizes }: { ep: Episode; className: string
   );
 }
 
-// Results and Random header: title on the left, big shape top right (overlapping on mobile).
-export function PageHeader({ title, subtitle, shape }: { title: string; subtitle: string; shape: ShapeId }) {
-  return (
-    <div className="relative mt-2 min-h-[100px] md:mb-6 md:mt-8 md:flex md:min-h-0 md:items-center md:justify-between md:gap-4">
-      <div className="pointer-events-none absolute -right-6 -top-10 md:static">
-        <MoodShape shape={shape} size={156} lgSize={128} />
-      </div>
-      <div className="relative pt-3.5 md:order-first md:pt-0">
-        <h1 className="title">{title}</h1>
-        <p className="mt-1 text-[15px] leading-5 text-muted md:mt-2 md:text-lg md:leading-6">{subtitle}</p>
-      </div>
-    </div>
-  );
-}
-
 // Where the episode's season streams or can be rented in the chosen country.
 export function WhereToWatch({ season }: { season: number }) {
   const [data, setData] = useState<SeasonProviders | null | undefined>();
@@ -177,7 +92,7 @@ export function WhereToWatch({ season }: { season: number }) {
   const countries = [...new Set([country, ...Object.keys(data ?? {})])].sort((a, b) => countryName(a).localeCompare(countryName(b)));
 
   return (
-    <section aria-labelledby={`${selectId}-h`} className="flex flex-col gap-2.5 rounded-[18px] bg-white/40 px-3.5 py-3 md:rounded-[20px] md:px-4 md:py-3.5">
+    <section aria-labelledby={`${selectId}-h`} className="mt-4 flex flex-col gap-2.5 border-t-2 border-dashed border-black/15 pt-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id={`${selectId}-h`} className="text-[15px] font-semibold leading-5">Where to watch Season {season}</h3>
         <label htmlFor={selectId} className="sr-only">Country</label>
@@ -185,7 +100,7 @@ export function WhereToWatch({ season }: { season: number }) {
           id={selectId}
           value={country}
           onChange={(e) => { setCountry(e.target.value); saveCountry(e.target.value); }}
-          className="min-h-[44px] max-w-full rounded-xl bg-white/70 px-3 text-[15px]"
+          className="min-h-[44px] max-w-full rounded-sm border border-black/25 bg-white px-3 text-[15px]"
         >
           {countries.map((c) => <option key={c} value={c}>{countryName(c)}</option>)}
         </select>
@@ -203,7 +118,7 @@ export function WhereToWatch({ season }: { season: number }) {
       )}
 
       <p className="text-[13px] leading-[18px] text-muted">
-        {here?.link && <><a href={here.link} target="_blank" rel="noopener" className="text-link underline">See all options on TMDB</a>. </>}
+        {here?.link && <><a href={here.link} target="_blank" rel="noopener" className="font-semibold underline">See all options on TMDB</a>. </>}
         Availability data by JustWatch.
       </p>
     </section>
@@ -218,7 +133,7 @@ function ProviderGroup({ title, providers }: { title: string; providers: Provide
       <ul className="flex flex-wrap gap-x-3 gap-y-2">
         {providers.map((p) => (
           <li key={p.provider_id} className="flex items-center gap-2 text-[15px] leading-5">
-            <img src={`https://image.tmdb.org/t/p/w92${p.logo_path}`} alt="" className="h-8 w-8 rounded-lg" loading="lazy" />
+            <img src={`https://image.tmdb.org/t/p/w92${p.logo_path}`} alt="" className="h-8 w-8 rounded" loading="lazy" />
             {p.provider_name}
           </li>
         ))}
