@@ -4,3 +4,4 @@ dist
 data/episodes.raw.json
 data/episodes.json
 data/seed.sql
+tsconfig.tsbuildinfo

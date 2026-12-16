@@ -1,38 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <radialGradient id="b1" cx="0" cy="0" r="40" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#C3AAF5" stop-opacity=".7"/>
-      <stop offset="1" stop-color="#C3AAF5" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="b2" cx="64" cy="64" r="40" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#F7A6CC" stop-opacity=".6"/>
-      <stop offset="1" stop-color="#F7A6CC" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="g" x1="14" y1="10" x2="48" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#F2FFF9"/>
-      <stop offset=".5" stop-color="#92E0C4"/>
-      <stop offset="1" stop-color="#62C9A6"/>
-    </linearGradient>
+    <filter id="s" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-color="#3c2814" flood-opacity=".3"/>
+    </filter>
   </defs>
-  <rect width="64" height="64" rx="14" fill="#F5F4FC"/>
-  <rect width="64" height="64" rx="14" fill="url(#b1)"/>
-  <rect width="64" height="64" rx="14" fill="url(#b2)"/>
-  <g fill="#fff" stroke="#fff" stroke-width="3">
-    <circle cx="20.93" cy="36.59" r="13.5"/>
-    <circle cx="32.81" cy="24.71" r="14.58"/>
-    <circle cx="43.61" cy="36.05" r="12.96"/>
-    <circle cx="31.73" cy="40.91" r="12.96"/>
+  <rect width="64" height="64" rx="14" fill="#f7f1e6"/>
+  <g transform="translate(32 33) scale(1) rotate(-8)">
+    <rect x="-17" y="-19" width="34" height="40" rx="1" fill="#fffdf8" filter="url(#s)"/>
+    <rect x="-13.5" y="-15.5" width="27" height="27" fill="#e6ddcc"/>
+    <path d="M-10.5-11.2 9.8-13.1 10.5 7.6-9.8 9.2Z" fill="none" stroke="#c9281f" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M-8-22.5 8-23 8.4-16.6-7.6-16Z" fill="#f0d064" fill-opacity=".8"/>
   </g>
-  <g fill="url(#g)">
-    <circle cx="20.93" cy="36.59" r="13.5"/>
-    <circle cx="32.81" cy="24.71" r="14.58"/>
-    <circle cx="43.61" cy="36.05" r="12.96"/>
-    <circle cx="31.73" cy="40.91" r="12.96"/>
-  </g>
-  <ellipse cx="25" cy="18" rx="5" ry="2.4" transform="rotate(-32 25 18)" fill="#fff" opacity=".8"/>
-  <g fill="#2F2C4F">
-    <circle cx="27" cy="31" r="2.6"/>
-    <circle cx="38" cy="31" r="2.6"/>
-  </g>
-  <path d="M25.5 37.5Q32.5 45 39.5 37.5" fill="none" stroke="#2F2C4F" stroke-width="3" stroke-linecap="round"/>
 </svg>
