@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import type { Episode } from "./data/types";
+import Select from "./Select";
 import { still } from "./lib/recommend";
 import { countryName, defaultCountry, fetchProviders, saveCountry, uniqueProviders, type Provider, type SeasonProviders } from "./lib/providers";
 
@@ -8,18 +9,22 @@ export interface Picture {
   still?: string | null; // TMDB path
   position?: string;
   standIn?: boolean;
+  alt?: string;
+  sourceUrl?: string;
+  originalUrl?: string;
 }
 
 export function Polaroid({ picture, label, tape }: { picture: Picture; label: string; tape?: string }) {
   const src = picture.src ?? still(picture.still ?? null, "w500");
+  const [failedSrc, setFailedSrc] = useState<string>();
   return (
     <span className="polaroid paper">
       {tape && <span className={`tape tape-${tape}`} aria-hidden="true" />}
       <span className="photo">
-        {src
-          ? <img src={src} alt="" style={{ objectPosition: picture.position }} draggable={false} />
-          : <span className="hand flex h-full items-center justify-center p-2 text-center text-muted">Photo missing</span>}
-        {picture.standIn && <span className="stand-in">stand-in still</span>}
+        {src && failedSrc !== src
+          ? <img src={src} alt={picture.alt ?? ""} width="500" height="500" decoding="async" onError={() => setFailedSrc(src)} style={{ objectPosition: picture.position }} draggable={false} />
+          : <span className="photo-missing"><span className="hand">A memory goes here.</span><span>Photo pending</span></span>}
+        {/* {picture.standIn && src && failedSrc !== src && <span className="stand-in">temporary still</span>} */}
       </span>
       <span className="caption hand">
         <span className="relative px-[0.5em]">
@@ -59,14 +64,13 @@ function Star() {
   return <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.6 6 20.9l1.3-6.7-5-4.7 6.8-.8z" /></svg>;
 }
 
-// Large still for the top pick: let the browser choose among TMDB sizes.
-export function Still({ ep, className, sizes }: { ep: Episode; className: string; sizes: string }) {
+// The modal needs the full-resolution still, including on high-density displays.
+export function Still({ ep, className }: { ep: Episode; className: string }) {
   if (!ep.still) return <div className={`${className} bg-[rgb(var(--mood,195_170_245)/0.35)]`} />;
   return (
     <img
-      src={still(ep.still, "w780")!}
-      srcSet={`${still(ep.still, "w500")} 500w, ${still(ep.still, "w780")} 780w, ${still(ep.still, "w1280")} 1280w`}
-      sizes={sizes}
+      src={still(ep.still, "original")!}
+      decoding="async"
       alt={`Still from ${ep.title}`}
       className={`${className} object-cover`}
     />
@@ -95,15 +99,12 @@ export function WhereToWatch({ season }: { season: number }) {
     <section aria-labelledby={`${selectId}-h`} className="mt-4 flex flex-col gap-2.5 border-t-2 border-dashed border-black/15 pt-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id={`${selectId}-h`} className="text-[15px] font-semibold leading-5">Where to watch Season {season}</h3>
-        <label htmlFor={selectId} className="sr-only">Country</label>
-        <select
-          id={selectId}
+        <Select
+          label="Country"
           value={country}
-          onChange={(e) => { setCountry(e.target.value); saveCountry(e.target.value); }}
-          className="min-h-[44px] max-w-full rounded-sm border border-black/25 bg-white px-3 text-[15px]"
-        >
-          {countries.map((c) => <option key={c} value={c}>{countryName(c)}</option>)}
-        </select>
+          onChange={(code) => { setCountry(code); saveCountry(code); }}
+          options={countries.map((code) => ({ value: code, label: countryName(code) }))}
+        />
       </div>
 
       {data === undefined ? (

@@ -28,12 +28,13 @@ root.render(status(
 const app = (
   <React.StrictMode>
     <BrowserRouter>
-      <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col overflow-x-clip px-5 pb-6 pt-4 md:px-8">
+      <div className="site-shell">
         <main className="flex flex-col">
           <Home />
         </main>
-        <footer className="mt-auto pt-10 text-center text-[11px] leading-4 text-muted">
-          Data and images from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability from JustWatch.
+        <footer className="site-footer">
+          <span>A little comfort. A lot of family.</span>
+          <p>Data and episode images from <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability from JustWatch.</p>
         </footer>
       </div>
     </BrowserRouter>

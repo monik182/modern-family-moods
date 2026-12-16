@@ -26,6 +26,7 @@ export default function Reveal({ mood, picture }: { mood?: Mood; picture?: Pictu
   const card = useRef<HTMLDivElement>(null);
   const front = useRef<HTMLDivElement>(null);
   const flight = useRef<Animation>(undefined);
+  const closing = useRef(false);
   const source = mood ? `[data-mood="${mood.id}"]` : "[data-surprise]";
 
   const hasToggle = !!mood && TOGGLE_MOODS.includes(mood.id);
@@ -42,7 +43,7 @@ export default function Reveal({ mood, picture }: { mood?: Mood; picture?: Pictu
     if (!d.open) d.showModal();
     const el = card.current!;
     if (reducedMotion()) {
-      flight.current = el.animate([{ opacity: 0 }, { opacity: 1 }], 200);
+      flight.current = el.animate([{ opacity: 1 }, { opacity: 1 }], 1);
     } else {
       // Start as the small photograph (front face) where it was clicked, land showing the back.
       const origin = readOrigin(source);
@@ -54,8 +55,12 @@ export default function Reveal({ mood, picture }: { mood?: Mood; picture?: Pictu
         from = `translate(${dx}px, ${dy}px) rotate(${origin.rotate}deg) scale(${origin.width / front.current.offsetWidth}) perspective(1600px) rotateY(-180deg)`;
       }
       flight.current = el.animate(
-        [{ transform: from }, { transform: "translate(0, 0) rotate(0deg) scale(1) perspective(1600px) rotateY(0deg)" }],
-        { duration: 850, easing: getComputedStyle(el).getPropertyValue("--spring"), fill: "backwards" },
+        [
+          { transform: from, offset: 0 },
+          { transform: "translate(0, 0) rotate(-2deg) scale(1.1) perspective(1600px) rotateY(-180deg)", offset: .48 },
+          { transform: "translate(0, 0) rotate(0deg) scale(1) perspective(1600px) rotateY(0deg)", offset: 1 },
+        ],
+        { duration: 950, easing: "cubic-bezier(.22,.75,.22,1)", fill: "backwards" },
       );
     }
     return () => flight.current?.cancel();
@@ -68,6 +73,8 @@ export default function Reveal({ mood, picture }: { mood?: Mood; picture?: Pictu
 
   const leave = () => (fromApp ? navigate(-1) : navigate("/", { replace: true }));
   const close = () => {
+    if (closing.current) return;
+    closing.current = true;
     const a = flight.current;
     if (!a || reducedMotion()) return leave();
     a.onfinish = leave;
@@ -99,6 +106,7 @@ export default function Reveal({ mood, picture }: { mood?: Mood; picture?: Pictu
             <p className="hand text-2xl">{mood ? `Feeling: ${mood.label}` : "Surprise!"}</p>
             <button type="button" onClick={close} className="btn btn-plain">Back to moods</button>
           </div>
+          <p className="episode-eyebrow">A little something for your mood</p>
 
           {hasToggle && (
             <div className="mt-2 flex gap-4" role="group" aria-label="Recommendation style">
@@ -111,12 +119,12 @@ export default function Reveal({ mood, picture }: { mood?: Mood; picture?: Pictu
           )}
 
           {!ep ? (
-            <p className="mt-4 text-muted">No episodes yet. Load data/seed.sql into Supabase.</p>
+            <p className="mt-4 text-muted">No episodes found for this mood yet. Try another mood or let us surprise you.</p>
           ) : (
             <>
               <div key={ep.id} className="swap mt-3 grid gap-5 md:grid-cols-2">
                 <div className="print self-start">
-                  <Still ep={ep} sizes="(min-width: 768px) 440px, 100vw" className="aspect-video w-full" />
+                  <Still ep={ep} className="aspect-video w-full" />
                 </div>
                 <div className="flex min-w-0 flex-col gap-3">
                   <h2 className="text-[26px] font-extrabold leading-8 tracking-[-0.02em]" aria-live="polite">{ep.title}</h2>
