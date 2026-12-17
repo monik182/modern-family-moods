@@ -1,60 +1,60 @@
 # Modern Family Moods
 
-Un recomendador de capitulos de Modern Family segun tu estado de animo.
+An episode recommender for Modern Family, based on your mood.
 
-**App en vivo:** https://modern-family-moods.monik182.workers.dev/
+**Live app:** https://modern-family-moods.monik182.workers.dev/
 
 ![Modern Family Moods home screen](shots/01-home.png)
 
-## Por que lo hice
+## Why I built it
 
-Este es un mini proyecto que queria hacer desde hace mucho tiempo. Modern Family es una de mis series favoritas y siempre senti que tiene un capitulo para absolutamente todos los estados de animo que uno pueda tener: el dia que estas triste, el dia que necesitas reirte sin pensar, el dia que estas de malas, el dia que quieres algo nostalgico.
+This is a small project I have wanted to build for a long time. Modern Family is one of my favorite shows, and I always felt it has an episode for absolutely every mood you can be in: the day you are sad, the day you need to laugh without thinking, the day you are in a bad mood, the day you want something nostalgic.
 
-La idea era simple: en lugar de abrir la serie y decidir que ver, eliges como te sientes y la app te dice que capitulo poner.
+The idea was simple: instead of opening the show and deciding what to watch, you pick how you feel and the app tells you which episode to put on.
 
-Es una aplicacion sencilla, pero me divirtio mucho hacerla.
+It is a simple app, but I had a lot of fun building it.
 
-## Como funciona
+## How it works
 
-1. **Elige un mood.** Hay 12: happy, sad, angry, stressed, anxious, tired, nostalgic, lonely, romantic, bored, hyped y want to laugh.
-2. **Elige que quieres hacer con ese mood.** Cada mood tiene dos modos:
-   - *Lift my mood*: capitulos que te suben el animo.
-   - *Stay in the mood*: capitulos que van con lo que sientes (si estas triste, uno emotivo).
-3. **Recibe un capitulo** con una frase corta que explica por que encaja con tu mood. Si no te convence, pides otro.
+1. **Pick a mood.** There are 12: happy, sad, angry, stressed, anxious, tired, nostalgic, lonely, romantic, bored, hyped and want to laugh.
+2. **Pick what you want to do with that mood.** Each mood has two modes:
+   - *Lift my mood*: episodes that cheer you up.
+   - *Stay in the mood*: episodes that match what you feel (if you are sad, an emotional one).
+3. **Get an episode** with a short line explaining why it fits your mood. If it does not convince you, ask for another one.
 
-Aparte esta **Surprise me**, un randomizer que ignora el mood y escoge cualquier capitulo de la serie.
+On top of that there is **Surprise me**, a randomizer that ignores the mood and picks any episode from the show.
 
 | Lift my mood | Stay in the mood | Surprise me |
 | --- | --- | --- |
 | ![Lift my mood](shots/02-sad-lift.png) | ![Stay in the mood](shots/03-sad-stay.png) | ![Surprise me randomizer](shots/06-random.png) |
 
-## La parte tecnica
+## The technical side
 
-La app es estatica por dentro: toda la inteligencia se procesa una sola vez, antes de que nadie la use.
+Under the hood the app is static: all the intelligence is processed once, before anyone uses it.
 
-**1. Carga inicial desde TMDB.** Un script descarga de la API de TMDB toda la informacion de la serie: las 11 temporadas y los 250 capitulos, con titulo, sinopsis, fecha, duracion y rating.
+**1. Initial load from TMDB.** A script pulls all the show's information from the TMDB API: the 11 seasons and 250 episodes, with title, synopsis, air date, runtime and rating.
 
-**2. Extraccion de moods con Claude.** Cada sinopsis se procesa con Claude, que para cada capitulo devuelve un puntaje de 0 a 1 para cada uno de los 12 moods, en dos versiones: cuanto encaja con quedarte en ese mood y cuanto ayuda a subirlo. Tambien genera la frase corta que explica la recomendacion. La salida se valida con un schema antes de guardarse, y el proceso es reanudable por lotes.
+**2. Mood extraction with Claude.** Each synopsis is processed with Claude, which returns a score from 0 to 1 for each of the 12 moods for every episode, in two versions: how well it fits staying in that mood, and how much it helps lift it. It also generates the short line that explains the recommendation. The output is validated against a schema before it is saved, and the process can be resumed in batches.
 
-**3. Base de datos en Supabase.** Cada capitulo se guarda con su informacion de TMDB, sus puntajes de mood y su frase. La tabla tiene Row Level Security activado y una unica policy de lectura publica, asi que la app solo puede leer, nunca escribir.
+**3. Database on Supabase.** Each episode is stored with its TMDB information, its mood scores and its short line. The table has Row Level Security enabled and a single public read policy, so the app can only read, never write.
 
-**4. Recomendacion.** Elegir un mood y un modo es ordenar los capitulos por su puntaje, con el rating de TMDB como desempate, y mostrar uno de los mejores. No hay llamadas a ningun modelo mientras la persona usa la app, asi que es rapida y no tiene costo por visita.
+**4. Recommendation.** Picking a mood and a mode means sorting the episodes by their score, with the TMDB rating as a tiebreaker, and showing one of the best. There are no model calls while a person uses the app, so it is fast and has no per-visit cost.
 
-**5. Publicada.** La app es publica y corre en Cloudflare, en el dominio de arriba.
+**5. Published.** The app is public and runs on Cloudflare, at the link above.
 
 ### Stack
 
-- Vite, React y TypeScript en el front
-- Tailwind para estilos
-- TMDB como fuente de datos
-- Claude para clasificar los moods
-- Supabase (Postgres con RLS) como base de datos
-- Cloudflare para el hosting
+- Vite, React and TypeScript on the front end
+- Tailwind for styling
+- TMDB as the data source
+- Claude to classify the moods
+- Supabase (Postgres with RLS) as the database
+- Cloudflare for hosting
 
-## Lo que me llevo
+## What I took away
 
-- Para un problema asi, no hace falta un backend con IA en vivo. Usar el modelo una sola vez para enriquecer los datos y despues servir todo desde una base de datos simple es mas barato, mas rapido y mas facil de mantener.
-- TMDB no tiene datos de estado de animo, y ahi es donde un LLM aporta: convertir texto libre (la sinopsis) en datos estructurados que se pueden ordenar.
-- Separar "quedarme en el mood" de "subirme el animo" fue la decision de producto mas util. No todos queremos lo mismo cuando estamos tristes.
+- For a problem like this, you do not need a live AI backend. Using the model once to enrich the data and then serving everything from a simple database is cheaper, faster and easier to maintain.
+- TMDB has no mood data, and that is where an LLM helps: turning free text (the synopsis) into structured data that can be sorted.
+- Separating "stay in the mood" from "lift my mood" was the most useful product decision. We do not all want the same thing when we are sad.
 
-Datos e imagenes de TMDB. Este producto usa la API de TMDB pero no esta avalado ni certificado por TMDB.
+Data and images from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
