@@ -1,0 +1,10 @@
+name = "modern-family-moods"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
+
+[vars]
+VITE_SUPABASE_URL = "https://sbrzskvyrphmkgogogjx.supabase.co"
+VITE_SUPABASE_ANON_KEY = "sb_publishable_jkGDIsrhTSm3jnCe5lKw7w_6sP_wgvm"
